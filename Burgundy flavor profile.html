@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>勃艮第红酒风味轮</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    /* ========= 全局与页面基调 ========= */
+    :root {
+      --bg-main: #f7ecdf;
+      --bg-main-strong: #f0e0cf;
+      --accent-deep: #7e2433;
+      --accent-mid: #b0404f;
+      --accent-soft: #d57a7f;
+      --gold-soft: #c7a46b;
+      --ink: #3f2b2c;
+      --ink-soft: #6c5555;
+      --ink-muted: #a08f8f;
+      --pill-bg: #fff8f3;
+      --shadow-soft: 0 18px 40px rgba(66, 34, 31, 0.18);
+      --radius-soft: 22px;
+      --transition-fast: 0.18s ease-out;
+      --transition-med: 0.25s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, #fdf4e8 0, #f5e4d3 35%, #f1ddcd 60%, #e9d1c0 100%);
+    }
+
+    .page {
+      width: min(1120px, 100vw - 32px);
+      margin: 24px auto;
+      padding: 28px 28px 30px;
+      background: linear-gradient(145deg, #fffaf4 0%, #f6e8db 55%, #f1dfcf 100%);
+      border-radius: 30px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 右上角手绘感小装饰条 */
+    .page::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      right: 90px;
+      width: 82px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(126, 36, 51, 0.4);
+      border-style: dashed;
+      opacity: 0.3;
+    }
+
+    /* ========= 顶部标题 & 语言切换 ========= */
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title-main {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 20px;
+      color: var(--accent-deep);
+    }
+
+    .title-sub {
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    .lang-toggle {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(126, 36, 51, 0.35);
+      background: rgba(255, 250, 244, 0.9);
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--accent-deep);
+      transition: background var(--transition-fast), transform var(--transition-fast),
+        box-shadow var(--transition-fast);
+      box-shadow: 0 4px 12px rgba(83, 34, 31, 0.12);
+    }
+
+    .lang-toggle span {
+      font-family: "Georgia", "Times New Roman", serif;
+    }
+
+    .lang-toggle:hover {
+      background: #fff7ed;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(64, 28, 25, 0.18);
+    }
+
+    .lang-toggle .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+    }
+
+    /* ========= 主体布局 ========= */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 26px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+    }
+
+    /* ========= 风味轮容器 ========= */
+    .wheel-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: min(520px, 78vw);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-base {
+      position: absolute;
+      inset: 10%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 28% 20%, #ffffff 0, #ffece0 22%, #f6d9c6 45%, transparent 52%),
+        radial-gradient(circle at 70% 78%, #fff6eb 0, #f0dac4 35%, #e1c4aa 72%);
+      box-shadow:
+        0 26px 50px rgba(69, 38, 33, 0.35),
+        inset 0 4px 8px rgba(255, 255, 255, 0.7),
+        inset 0 -10px 25px rgba(147, 92, 61, 0.18);
+    }
+
+    /* ====== 三层同心圆（风味轮层级） ====== */
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border-style: solid;
+      border-color: transparent;
+      transition: transform var(--transition-med), box-shadow var(--transition-med),
+        opacity var(--transition-med), filter var(--transition-med);
+    }
+
+    .ring-primary {
+      width: 36%;
+      height: 36%;
+      border-width: 18px;
+      border-color: rgba(213, 122, 127, 0.8);
+      box-shadow: 0 0 0 1px rgba(255, 245, 240, 0.8);
+      background: radial-gradient(circle, rgba(255, 245, 243, 0.92), transparent 65%);
+    }
+
+    .ring-secondary {
+      width: 58%;
+      height: 58%;
+      border-width: 18px;
+      border-color: rgba(199, 164, 107, 0.85);
+      box-shadow: 0 0 0 1px rgba(255, 245, 240, 0.8);
+      background: radial-gradient(circle, transparent 60%, rgba(248, 228, 197, 0.6) 100%);
+    }
+
+    .ring-tertiary {
+      width: 80%;
+      height: 80%;
+      border-width: 18px;
+      border-color: rgba(106, 79, 63, 0.9);
+      box-shadow: 0 0 0 1px rgba(255, 245, 240, 0.8);
+      background: radial-gradient(circle, transparent 72%, rgba(84, 56, 44, 0.18) 100%);
+    }
+
+    .ring-highlight {
+      transform: scale(1.03);
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.9),
+        0 0 30px rgba(126, 36, 51, 0.45);
+    }
+
+    .ring-dimmed {
+      opacity: 0.25;
+      filter: grayscale(0.7);
+    }
+
+    /* ========= 风味标签（无重叠，围绕风味轮） ========= */
+    .flavor-pill {
+      position: absolute;
+      padding: 6px 11px;
+      min-width: 72px;
+      border-radius: 999px;
+      border: 1px solid rgba(126, 36, 51, 0.3);
+      background: rgba(255, 250, 244, 0.9);
+      color: var(--ink);
+      font-size: 11px;
+      line-height: 1.3;
+      text-align: center;
+      cursor: default;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 7px 16px rgba(80, 40, 35, 0.25);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast), opacity var(--transition-fast);
+      pointer-events: auto;
+    }
+
+    /* 使用 CSS 变量控制绝对位置，确保不重叠 */
+    .flavor-pill[data-pos] {
+      top: calc(var(--y) * 1%);
+      left: calc(var(--x) * 1%);
+    }
+
+    .flavor-pill-layer {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+    }
+
+    .flavor-pill-name {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+      color: var(--ink);
+    }
+
+    .flavor-pill-detail {
+      display: block;
+      font-size: 10px;
+      margin-top: 1px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .flavor-pill.layer-primary {
+      border-color: rgba(213, 122, 127, 0.8);
+    }
+
+    .flavor-pill.layer-secondary {
+      border-color: rgba(199, 164, 107, 0.85);
+    }
+
+    .flavor-pill.layer-tertiary {
+      border-color: rgba(106, 79, 63, 0.9);
+    }
+
+    .flavor-pill:hover {
+      transform: translate(-50%, -52%) scale(1.03);
+      background: #fff8f2;
+      box-shadow: 0 9px 18px rgba(74, 33, 29, 0.3);
+    }
+
+    .flavor-pill.highlight {
+      background: #fff5ec;
+      color: var(--accent-deep);
+      border-color: var(--accent-deep);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.9),
+        0 12px 22px rgba(93, 33, 29, 0.38);
+      transform: translate(-50%, -52%) scale(1.05);
+    }
+
+    .flavor-pill.highlight .flavor-pill-name {
+      color: var(--accent-deep);
+    }
+
+    .flavor-pill.highlight .flavor-pill-detail {
+      color: var(--accent-mid);
+    }
+
+    .flavor-pill.dimmed {
+      opacity: 0.18;
+      color: var(--ink-muted);
+      border-color: rgba(170, 150, 150, 0.4);
+      background: rgba(249, 245, 240, 0.9);
+      box-shadow: none;
+    }
+
+    .flavor-pill.dimmed .flavor-pill-detail {
+      color: var(--ink-muted);
+    }
+
+    /* ========= 悬浮 Tooltip ========= */
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(40, 18, 20, 0.96);
+      color: #fff7ef;
+      font-size: 11px;
+      line-height: 1.4;
+      max-width: 240px;
+      z-index: 20;
+      box-shadow: 0 10px 25px rgba(20, 8, 9, 0.7);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========= 地块筛选栏（地块交互逻辑） ========= */
+    .terroir-panel {
+      padding: 14px 16px 16px;
+      border-radius: var(--radius-soft);
+      background: rgba(255, 250, 244, 0.98);
+      box-shadow:
+        0 16px 30px rgba(82, 43, 35, 0.24),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .terroir-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .terroir-title {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-deep);
+    }
+
+    .terroir-subtitle {
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .terroir-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .terroir-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .terroir-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .terroir-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(129, 77, 68, 0.5);
+      background: linear-gradient(135deg, #fff8f2 0%, #f5e3d4 100%);
+      padding: 5px 10px;
+      font-size: 11px;
+      line-height: 1.3;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      transition: background var(--transition-fast), transform var(--transition-fast),
+        box-shadow var(--transition-fast), border-color var(--transition-fast),
+        color var(--transition-fast);
+      box-shadow: 0 5px 12px rgba(78, 42, 36, 0.18);
+    }
+
+    .terroir-btn:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #fffaf4 0%, #f1ddcf 100%);
+      box-shadow: 0 8px 16px rgba(78, 42, 36, 0.24);
+    }
+
+    .terroir-btn.active {
+      border-color: var(--accent-deep);
+      background: linear-gradient(135deg, #fbeee4 0%, #f1d7c8 45%, #e1c1b0 100%);
+      color: var(--accent-deep);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.8),
+        0 10px 18px rgba(80, 34, 29, 0.42);
+    }
+
+    .terroir-name-main {
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .terroir-name-sub {
+      font-size: 10px;
+      color: var(--ink-soft);
+    }
+
+    .terroir-reset {
+      align-self: flex-end;
+      margin-top: 2px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .terroir-reset:hover {
+      color: var(--accent-deep);
+      transform: translateY(-1px);
+    }
+
+    /* ========= 底部说明文字 ========= */
+    .description {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--ink-soft);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .description span {
+      color: var(--accent-mid);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <button class="lang-toggle" id="langToggle" aria-label="Toggle language">
+      <span id="langToggleLabel">中 / EN</span>
+      <span class="dot"></span>
+    </button>
+
+    <div class="header-row">
+      <div class="title-block">
+        <div class="title-main" id="titleMain">BURGUNDY PINOT NOIR</div>
+        <div class="title-sub" id="titleSub">勃艮第红酒风味轮 · Pinot Noir Terroir Map</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- ============ 左侧：风味轮 ============ -->
+      <section class="wheel-section" aria-label="Burgundy Pinot Noir Flavor Wheel">
+        <div class="wheel-wrapper" id="wheelWrapper">
+          <div class="wheel-base"></div>
+
+          <!-- 三层同心圆：一级 / 二级 / 三级香气 -->
+          <div class="ring ring-primary" data-layer="primary"></div>
+          <div class="ring ring-secondary" data-layer="secondary"></div>
+          <div class="ring ring-tertiary" data-layer="tertiary"></div>
+
+          <!-- 风味标签：围绕圆盘，避免文字重叠 -->
+          <!-- 一级香气 -->
+          <button
+            class="flavor-pill layer-primary"
+            data-pos
+            style="--x:50; --y:22;"
+            data-layer="primary"
+            data-flavor-id="red-fruit"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="一级香气" data-name-layer-en="Primary">一级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="红色水果"
+              data-name-en="Red Fruits"
+            >红色水果</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="樱桃 · 草莓 · 覆盆子"
+              data-detail-en="Cherry · Strawberry · Raspberry"
+            >樱桃 · 草莓 · 覆盆子</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-primary"
+            data-pos
+            style="--x:20; --y:40;"
+            data-layer="primary"
+            data-flavor-id="black-fruit"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="一级香气" data-name-layer-en="Primary">一级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="黑色水果"
+              data-name-en="Black Fruits"
+            >黑色水果</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="黑樱桃 · 黑醋栗 · 黑李子"
+              data-detail-en="Black Cherry · Cassis · Plum"
+            >黑樱桃 · 黑醋栗 · 黑李子</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-primary"
+            data-pos
+            style="--x:80; --y:40;"
+            data-layer="primary"
+            data-flavor-id="floral"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="一级香气" data-name-layer-en="Primary">一级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="花香"
+              data-name-en="Floral"
+            >花香</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="紫罗兰 · 玫瑰"
+              data-detail-en="Violet · Rose"
+            >紫罗兰 · 玫瑰</span>
+          </button>
+
+          <!-- 二级香气：发酵 / 橡木桶 -->
+          <button
+            class="flavor-pill layer-secondary"
+            data-pos
+            style="--x:16; --y:63;"
+            data-layer="secondary"
+            data-flavor-id="vanilla"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="二级香气" data-name-layer-en="Secondary">二级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="香草"
+              data-name-en="Vanilla"
+            >香草</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="新橡木桶带来的甜香"
+              data-detail-en="Sweetness from new oak"
+            >新橡木桶带来的甜香</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-secondary"
+            data-pos
+            style="--x:35; --y:78;"
+            data-layer="secondary"
+            data-flavor-id="clove"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="二级香气" data-name-layer-en="Secondary">二级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="丁香 · 香料"
+              data-name-en="Clove & Spice"
+            >丁香 · 香料</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="温暖辛香，来自烘烤橡木"
+              data-detail-en="Warm spice from toasted oak"
+            >温暖辛香，来自烘烤橡木</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-secondary"
+            data-pos
+            style="--x:65; --y:78;"
+            data-layer="secondary"
+            data-flavor-id="smoke"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="二级香气" data-name-layer-en="Secondary">二级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="烟熏 · 烤面包"
+              data-name-en="Smoke & Toast"
+            >烟熏 · 烤面包</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="炭烤面包 · 烟熏木头"
+              data-detail-en="Charred bread · Smoked wood"
+            >炭烤面包 · 烟熏木头</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-secondary"
+            data-pos
+            style="--x:84; --y:63;"
+            data-layer="secondary"
+            data-flavor-id="leather-secondary"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="二级香气" data-name-layer-en="Secondary">二级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="皮革"
+              data-name-en="Leather"
+            >皮革</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="发酵与短期陈年带来的动物感"
+              data-detail-en="Savory notes from fermentation"
+            >发酵与短期陈年带来的动物感</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-secondary"
+            data-pos
+            style="--x:50; --y:90;"
+            data-layer="secondary"
+            data-flavor-id="chocolate"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="二级香气" data-name-layer-en="Secondary">二级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="巧克力"
+              data-name-en="Chocolate"
+            >巧克力</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="黑巧克力 · 可可豆"
+              data-detail-en="Dark chocolate · Cacao"
+            >黑巧克力 · 可可豆</span>
+          </button>
+
+          <!-- 三级香气：陈年 -->
+          <button
+            class="flavor-pill layer-tertiary"
+            data-pos
+            style="--x:11; --y:50;"
+            data-layer="tertiary"
+            data-flavor-id="truffle"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="三级香气" data-name-layer-en="Tertiary">三级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="松露"
+              data-name-en="Truffle"
+            >松露</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="顶级陈年 Pinot 的标志香气"
+              data-detail-en="Signature of great aged Pinot"
+            >顶级陈年 Pinot 的标志香气</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-tertiary"
+            data-pos
+            style="--x:22; --y:23;"
+            data-layer="tertiary"
+            data-flavor-id="mushroom"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="三级香气" data-name-layer-en="Tertiary">三级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="蘑菇"
+              data-name-en="Mushroom"
+            >蘑菇</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="湿润地下室 · 野菌气息"
+              data-detail-en="Cellar · Wild mushroom"
+            >湿润地下室 · 野菌气息</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-tertiary"
+            data-pos
+            style="--x:78; --y:23;"
+            data-layer="tertiary"
+            data-flavor-id="dried-flower"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="三级香气" data-name-layer-en="Tertiary">三级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="干花"
+              data-name-en="Dried Flowers"
+            >干花</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="玫瑰干片 · 干草本"
+              data-detail-en="Dried rose · Herbs"
+            >玫瑰干片 · 干草本</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-tertiary"
+            data-pos
+            style="--x:89; --y:50;"
+            data-layer="tertiary"
+            data-flavor-id="tobacco"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="三级香气" data-name-layer-en="Tertiary">三级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="烟草"
+              data-name-en="Tobacco"
+            >烟草</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="雪茄盒 · 烤烟叶"
+              data-detail-en="Cigar box · Toasted leaf"
+            >雪茄盒 · 烤烟叶</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-tertiary"
+            data-pos
+            style="--x:30; --y:10;"
+            data-layer="tertiary"
+            data-flavor-id="forest-floor"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="三级香气" data-name-layer-en="Tertiary">三级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="森林地表"
+              data-name-en="Forest Floor"
+            >森林地表</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="落叶 · 潮湿泥土"
+              data-detail-en="Fallen leaves · Damp earth"
+            >落叶 · 潮湿泥土</span>
+          </button>
+
+          <button
+            class="flavor-pill layer-tertiary"
+            data-pos
+            style="--x:70; --y:10;"
+            data-layer="tertiary"
+            data-flavor-id="leather-tertiary"
+          >
+            <span class="flavor-pill-layer" data-name-layer-zh="三级香气" data-name-layer-en="Tertiary">三级香气</span>
+            <span
+              class="flavor-pill-name"
+              data-name-zh="陈年皮革"
+              data-name-en="Aged Leather"
+            >陈年皮革</span>
+            <span
+              class="flavor-pill-detail"
+              data-detail-zh="丝滑 · 细腻的动物感"
+              data-detail-en="Silky, refined animal tones"
+            >丝滑 · 细腻的动物感</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ 右侧：地块筛选栏 ============ -->
+      <aside class="terroir-panel" aria-label="Burgundy Climats Selection">
+        <div class="terroir-header">
+          <div>
+            <div class="terroir-title" id="terroirTitle">CLIMATS</div>
+            <div class="terroir-subtitle" id="terroirSubtitle">
+              选择地块，查看其代表性风味
+            </div>
+          </div>
+        </div>
+
+        <div class="terroir-list" id="terroirList">
+          <!-- JS 中注入按钮文本（双语），这里仅提供结构 -->
+          <button class="terroir-btn" data-terroir-id="gevrey">
+            <span class="terroir-name-main">Gevrey-Chambertin</span>
+            <span class="terroir-name-sub">黑樱桃 · 松露 · 烟熏</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="morey">
+            <span class="terroir-name-main">Morey-Saint-Denis</span>
+            <span class="terroir-name-sub">黑色水果 · 森林地表</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="chambolle">
+            <span class="terroir-name-main">Chambolle-Musigny</span>
+            <span class="terroir-name-sub">玫瑰 · 草莓 · 丝滑</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="vougeot">
+            <span class="terroir-name-main">Vougeot</span>
+            <span class="terroir-name-sub">结构感 · 香草 · 香料</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="vosne">
+            <span class="terroir-name-main">Vosne-Romanée</span>
+            <span class="terroir-name-sub">香料 · 丝滑烟草</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="nuits">
+            <span class="terroir-name-main">Nuits-Saint-Georges</span>
+            <span class="terroir-name-sub">黑色水果 · 皮革</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="fixin">
+            <span class="terroir-name-main">Fixin</span>
+            <span class="terroir-name-sub">质朴 · 黑樱桃</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="aloxe">
+            <span class="terroir-name-main">Aloxe-Corton</span>
+            <span class="terroir-name-sub">结构感 · 烟熏 · 土壤</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="beaune">
+            <span class="terroir-name-main">Beaune</span>
+            <span class="terroir-name-sub">红色水果 · 香草</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="pommard">
+            <span class="terroir-name-main">Pommard</span>
+            <span class="terroir-name-sub">力量感 · 黑李子 · 皮革</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="volnay">
+            <span class="terroir-name-main">Volnay</span>
+            <span class="terroir-name-sub">花香 · 丝滑 · 干花</span>
+          </button>
+
+          <button class="terroir-btn" data-terroir-id="auxey">
+            <span class="terroir-name-main">Auxey-Duresses</span>
+            <span class="terroir-name-sub">清爽红果 · 香料</span>
+          </button>
+        </div>
+
+        <button class="terroir-reset" id="resetTerroir">
+          <span id="resetLabel">清除筛选</span>
+        </button>
+      </aside>
+    </div>
+
+    <p class="description" id="description">
+      <span>勃艮第红酒风味轮</span>：中心为葡萄本身的果香与花香（一级香气），
+      中圈为发酵与橡木桶带来的香草、香料与烘烤气息（二级香气），外圈为随时间发展出的松露、
+      森林地表、干花等陈年气息（三级香气）。不同地块的气候与风土，让某些风味被放大、更加突出。
+    </p>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+
+  <script>
+    // =========================
+    // 数据结构：风味与地块映射
+    // =========================
+
+    // 风味对应的中英文 tooltip 文案
+    const flavorTooltip = {
+      "red-fruit": {
+        zh: "红色水果：以樱桃、草莓、覆盆子为主，是年轻 Bourgogne Pinot 的鲜活核心。",
+        en: "Red fruits: cherry, strawberry and raspberry, the vivid core of young Burgundy Pinot."
+      },
+      "black-fruit": {
+        zh: "黑色水果：黑樱桃与黑醋栗，常见于结构感更强、偏北且冷凉的村庄。",
+        en: "Black fruits: black cherry and cassis, often from more structured, cooler sites."
+      },
+      "floral": {
+        zh: "花香：紫罗兰与玫瑰，是香波慕西尼等优雅产区的标志。",
+        en: "Floral: violet and rose, a signature of the most delicate, perfumed climats."
+      },
+      "vanilla": {
+        zh: "香草：新橡木桶与中度烘烤带来的甜香气，为酒体增添圆润感。",
+        en: "Vanilla: sweet notes from new oak and medium toast, bringing roundness to the palate."
+      },
+      "clove": {
+        zh: "丁香香料：来自橡木与发酵的辛香，为酒体提供结构与层次。",
+        en: "Clove & spice: oak and fermentation-driven spice, adding structure and complexity."
+      },
+      "smoke": {
+        zh: "烟熏与烤面包：类似炭烤面包与烟熏木头，是橡木桶烘烤的典型印记。",
+        en: "Smoke & toast: charred bread and smoked wood, classic footprint of toasted barrels."
+      },
+      "leather-secondary": {
+        zh: "皮革（年轻阶段）：发酵与短期陈年带来的轻微动物感，增加深度。",
+        en: "Leather (youthful): subtle animal notes from fermentation and short aging, adding depth."
+      },
+      "chocolate": {
+        zh: "巧克力：黑巧与可可豆的苦甜感，多见于成熟度较高、带橡木的酒款。",
+        en: "Chocolate: dark chocolate and cacao, often in ripe, oak-aged cuvées."
+      },
+      "truffle": {
+        zh: "松露：顶级陈年勃艮第 Pinot 的标志风味，带来迷人的咸鲜感。",
+        en: "Truffle: a hallmark of great aged Burgundy Pinot, profoundly savory and complex."
+      },
+      "mushroom": {
+        zh: "蘑菇：湿润地下室与野生蘑菇的气息，常伴随中长时间瓶陈。",
+        en: "Mushroom: cellar and wild fungi notes emerging with time in bottle."
+      },
+      "dried-flower": {
+        zh: "干花：玫瑰干片与干燥草本，将年轻的花香延伸成更成熟的姿态。",
+        en: "Dried flowers: rose petals and herbs, an evolved echo of youthful florals."
+      },
+      "tobacco": {
+        zh: "烟草：雪茄盒与烤烟叶，来自长时间的陈年与高品质橡木。",
+        en: "Tobacco: cigar box and toasted leaf, born from long maturation and fine oak."
+      },
+      "forest-floor": {
+        zh: "森林地表：落叶、潮湿泥土与苔藓，是冷凉产区陈年后常见的土壤气息。",
+        en: "Forest floor: damp earth, leaves and moss, a cool-climate aged Pinot signature."
+      },
+      "leather-tertiary": {
+        zh: "陈年皮革：丝滑细腻的皮革与动物气息，是熟成 Pinot 的高级标志。",
+        en: "Aged leather: silky, refined animal tones, a noble marker of mature Pinot."
+      }
+    };
+
+    // 地块与代表风味的映射（使用 flavor-id 列表）
+    const terroirFlavorMap = {
+      gevrey: {
+        zh: {
+          main: "Gevrey-Chambertin（热夫雷-香贝丹）",
+          sub: "黑樱桃 · 松露 · 烟熏",
+        },
+        en: {
+          main: "Gevrey-Chambertin",
+          sub: "Black cherry · Truffle · Smoke",
+        },
+        flavors: ["black-fruit", "truffle", "smoke"]
+      },
+      morey: {
+        zh: {
+          main: "Morey-Saint-Denis（莫雷-圣丹尼）",
+          sub: "黑色水果 · 森林地表",
+        },
+        en: {
+          main: "Morey-Saint-Denis",
+          sub: "Black fruits · Forest floor",
+        },
+        flavors: ["black-fruit", "forest-floor", "mushroom"]
+      },
+      chambolle: {
+        zh: {
+          main: "Chambolle-Musigny（香波慕西尼）",
+          sub: "玫瑰 · 草莓 · 丝滑",
+        },
+        en: {
+          main: "Chambolle-Musigny",
+          sub: "Rose · Strawberry · Silky",
+        },
+        flavors: ["floral", "red-fruit", "dried-flower"]
+      },
+      vougeot: {
+        zh: {
+          main: "Vougeot（伏旧）",
+          sub: "结构感 · 香草 · 香料",
+        },
+        en: {
+          main: "Vougeot",
+          sub: "Structure · Vanilla · Spice",
+        },
+        flavors: ["vanilla", "clove", "smoke"]
+      },
+      vosne: {
+        zh: {
+          main: "Vosne-Romanée（沃恩-罗曼尼）",
+          sub: "香料 · 丝滑烟草",
+        },
+        en: {
+          main: "Vosne-Romanée",
+          sub: "Spice · Silky tobacco",
+        },
+        flavors: ["clove", "tobacco", "dried-flower"]
+      },
+      nuits: {
+        zh: {
+          main: "Nuits-Saint-Georges（夜圣乔治）",
+          sub: "黑色水果 · 皮革",
+        },
+        en: {
+          main: "Nuits-Saint-Georges",
+          sub: "Black fruits · Leather",
+        },
+        flavors: ["black-fruit", "leather-secondary", "leather-tertiary"]
+      },
+      fixin: {
+        zh: {
+          main: "Fixin（菲克桑）",
+          sub: "质朴 · 黑樱桃",
+        },
+        en: {
+          main: "Fixin",
+          sub: "Rustic · Black cherry",
+        },
+        flavors: ["black-fruit", "forest-floor"]
+      },
+      aloxe: {
+        zh: {
+          main: "Aloxe-Corton（阿罗克斯-科尔登）",
+          sub: "结构感 · 烟熏 · 土壤",
+        },
+        en: {
+          main: "Aloxe-Corton",
+          sub: "Structure · Smoke · Earth",
+        },
+        flavors: ["smoke", "forest-floor", "tobacco"]
+      },
+      beaune: {
+        zh: {
+          main: "Beaune（博讷）",
+          sub: "红色水果 · 香草",
+        },
+        en: {
+          main: "Beaune",
+          sub: "Red fruits · Vanilla",
+        },
+        flavors: ["red-fruit", "vanilla"]
+      },
+      pommard: {
+        zh: {
+          main: "Pommard（玻玛）",
+          sub: "力量感 · 黑李子 · 皮革",
+        },
+        en: {
+          main: "Pommard",
+          sub: "Power · Plum · Leather",
+        },
+        flavors: ["black-fruit", "leather-tertiary", "chocolate"]
+      },
+      volnay: {
+        zh: {
+          main: "Volnay（沃尔奈）",
+          sub: "花香 · 丝滑 · 干花",
+        },
+        en: {
+          main: "Volnay",
+          sub: "Floral · Silky · Dried flowers",
+        },
+        flavors: ["floral", "dried-flower", "red-fruit"]
+      },
+      auxey: {
+        zh: {
+          main: "Auxey-Duresses（欧克塞-迪雷斯）",
+          sub: "清爽红果 · 香料",
+        },
+        en: {
+          main: "Auxey-Duresses",
+          sub: "Fresh red fruits · Spice",
+        },
+        flavors: ["red-fruit", "clove"]
+      },
+    };
+
+    // 语言状态：'zh' 或 'en'
+    let currentLang = "zh";
+    let activeTerroirId = null;
+
+    const tooltipEl = document.getElementById("tooltip");
+    const flavorPills = Array.from(
+      document.querySelectorAll(".flavor-pill")
+    );
+    const rings = {
+      primary: document.querySelector(".ring-primary"),
+      secondary: document.querySelector(".ring-secondary"),
+      tertiary: document.querySelector(".ring-tertiary"),
+    };
+    const terroirButtons = Array.from(
+      document.querySelectorAll(".terroir-btn")
+    );
+
+    // =========================
+    // 悬浮提示逻辑（Tooltip）
+    // =========================
+    function showTooltip(text, x, y) {
+      tooltipEl.textContent = text;
+      tooltipEl.style.left = `${x + 12}px`;
+      tooltipEl.style.top = `${y + 12}px`;
+      tooltipEl.classList.add("visible");
+    }
+
+    function hideTooltip() {
+      tooltipEl.classList.remove("visible");
+    }
+
+    flavorPills.forEach((pill) => {
+      const flavorId = pill.dataset.flavorId;
+
+      pill.addEventListener("mouseenter", (e) => {
+        const info = flavorTooltip[flavorId];
+        if (!info) return;
+        const text = currentLang === "zh" ? info.zh : info.en;
+        showTooltip(text, e.clientX, e.clientY);
+      });
+
+      pill.addEventListener("mousemove", (e) => {
+        if (!tooltipEl.classList.contains("visible")) return;
+        tooltipEl.style.left = `${e.clientX + 12}px`;
+        tooltipEl.style.top = `${e.clientY + 12}px`;
+      });
+
+      pill.addEventListener("mouseleave", () => {
+        hideTooltip();
+      });
+    });
+
+    // =========================
+    // 地块交互逻辑：高亮 & 灰化
+    // =========================
+    function updateFlavorHighlights(highlightIds) {
+      // 需要根据风味列表同时高亮三层圆环
+      const highlightSet = new Set(highlightIds || []);
+
+      // 重置所有 pill 状态
+      flavorPills.forEach((pill) => {
+        const id = pill.dataset.flavorId;
+        pill.classList.remove("highlight", "dimmed");
+
+        if (highlightSet.size === 0) {
+          // 无筛选：全部正常状态
+          return;
+        }
+
+        if (highlightSet.has(id)) {
+          pill.classList.add("highlight");
+        } else {
+          pill.classList.add("dimmed");
+        }
+      });
+
+      // 处理三层圆环的高亮 / 灰化
+      Object.values(rings).forEach((ring) => {
+        ring.classList.remove("ring-highlight", "ring-dimmed");
+      });
+
+      if (highlightSet.size === 0) return;
+
+      // 任一被高亮的风味，点亮其所在层级
+      ["primary", "secondary", "tertiary"].forEach((layerKey) => {
+        const shouldHighlightLayer = flavorPills.some((pill) => {
+          const id = pill.dataset.flavorId;
+          const layer = pill.dataset.layer;
+          return highlightSet.has(id) && layer === layerKey;
+        });
+
+        if (shouldHighlightLayer) {
+          rings[layerKey].classList.add("ring-highlight");
+        } else {
+          rings[layerKey].classList.add("ring-dimmed");
+        }
+      });
+    }
+
+    function clearTerroirSelection() {
+      activeTerroirId = null;
+      terroirButtons.forEach((btn) => btn.classList.remove("active"));
+      updateFlavorHighlights(null);
+    }
+
+    terroirButtons.forEach((btn) => {
+      const id = btn.dataset.terroirId;
+
+      btn.addEventListener("click", () => {
+        if (activeTerroirId === id) {
+          // 再次点击则清除筛选
+          clearTerroirSelection();
+          return;
+        }
+
+        activeTerroirId = id;
+        terroirButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const mapping = terroirFlavorMap[id];
+        if (mapping) {
+          updateFlavorHighlights(mapping.flavors);
+        }
+      });
+    });
+
+    document.getElementById("resetTerroir").addEventListener("click", () => {
+      clearTerroirSelection();
+    });
+
+    // =========================
+    // 中英切换：更新文本与 Tooltip
+    // =========================
+    function applyLanguage(lang) {
+      currentLang = lang;
+
+      // 顶部标题
+      const titleMain = document.getElementById("titleMain");
+      const titleSub = document.getElementById("titleSub");
+      const terroirTitle = document.getElementById("terroirTitle");
+      const terroirSubtitle = document.getElementById("terroirSubtitle");
+      const resetLabel = document.getElementById("resetLabel");
+      const langToggleLabel = document.getElementById("langToggleLabel");
+      const description = document.getElementById("description");
+
+      if (lang === "zh") {
+        titleMain.textContent = "BURGUNDY PINOT NOIR";
+        titleSub.textContent = "勃艮第红酒风味轮 · Pinot Noir Terroir Map";
+        terroirTitle.textContent = "CLIMATS";
+        terroirSubtitle.textContent = "选择地块，查看其代表性风味";
+        resetLabel.textContent = "清除筛选";
+        langToggleLabel.textContent = "中 / EN";
+        description.innerHTML =
+          '<span>勃艮第红酒风味轮</span>：中心为葡萄本身的果香与花香（一级香气），' +
+          "中圈为发酵与橡木桶带来的香草、香料与烘烤气息（二级香气），外圈为随时间发展出的松露、森林地表、干花等陈年气息（三级香气）。" +
+          "不同地块的气候与风土，让某些风味被放大、更加突出。";
+      } else {
+        titleMain.textContent = "BURGUNDY PINOT NOIR";
+        titleSub.textContent = "Flavor Wheel · Pinot Noir Terroirs of Burgundy";
+        terroirTitle.textContent = "CLIMATS";
+        terroirSubtitle.textContent = "Pick a village to reveal its signature notes";
+        resetLabel.textContent = "Clear selection";
+        langToggleLabel.textContent = "EN / 中";
+        description.innerHTML =
+          '<span>Burgundy Pinot Noir Flavor Wheel</span>: the center captures grape-driven fruit and floral primary aromas, ' +
+          "the middle ring shows secondary notes from fermentation and oak, and the outer ring reveals tertiary nuances such as truffle, forest floor and dried flowers as wines age. " +
+          "Each climat amplifies a different set of these notes.";
+      }
+
+      // 更新风味标签中的层级名、风味名与细节
+      flavorPills.forEach((pill) => {
+        const layerSpan = pill.querySelector(".flavor-pill-layer");
+        const nameSpan = pill.querySelector(".flavor-pill-name");
+        const detailSpan = pill.querySelector(".flavor-pill-detail");
+
+        if (layerSpan) {
+          layerSpan.textContent =
+            lang === "zh"
+              ? layerSpan.dataset.nameLayerZh
+              : layerSpan.dataset.nameLayerEn;
+        }
+        if (nameSpan) {
+          nameSpan.textContent =
+            lang === "zh"
+              ? nameSpan.dataset.nameZh
+              : nameSpan.dataset.nameEn;
+        }
+        if (detailSpan) {
+          detailSpan.textContent =
+            lang === "zh"
+              ? detailSpan.dataset.detailZh
+              : detailSpan.dataset.detailEn;
+        }
+      });
+
+      // 更新地块名称与副标题
+      terroirButtons.forEach((btn) => {
+        const id = btn.dataset.terroirId;
+        const data = terroirFlavorMap[id];
+        if (!data) return;
+
+        const mainSpan = btn.querySelector(".terroir-name-main");
+        const subSpan = btn.querySelector(".terroir-name-sub");
+        const langBlock = lang === "zh" ? data.zh : data.en;
+
+        if (mainSpan) mainSpan.textContent = langBlock.main;
+        if (subSpan) subSpan.textContent = langBlock.sub;
+      });
+    }
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      const nextLang = currentLang === "zh" ? "en" : "zh";
+      applyLanguage(nextLang);
+    });
+
+    // 初始语言
+    applyLanguage("zh");
+
+    // 初始化：无选中地块，全部风味等权展示
+    clearTerroirSelection();
+  </script>
+</body>
+</html>
